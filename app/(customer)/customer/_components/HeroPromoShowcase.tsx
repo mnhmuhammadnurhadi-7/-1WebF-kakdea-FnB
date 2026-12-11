@@ -5,7 +5,6 @@ import type { HeroBannerSlideItem, PromoRuleItem } from "@/lib/api";
 import { HeroCmsSlide } from "./hero/HeroCmsSlide";
 import { HeroPhotoBannerSlide } from "./hero/HeroPhotoBannerSlide";
 import { HeroFlashSaleSlide } from "./hero/HeroFlashSaleSlide";
-import { HeroCarouselControls } from "./hero/HeroCarouselControls";
 import type {
   HeroHeadlineContent,
   HeroProductItem,
@@ -261,13 +260,6 @@ export function HeroPromoShowcase({
             </div>
           </div>
 
-          <HeroCarouselControls
-            slides={slides}
-            safeIndex={safeIndex}
-            onSelect={setActiveIndex}
-            onPrev={goToPrev}
-            onNext={goToNext}
-          />
         </div>
       </div>
     </section>

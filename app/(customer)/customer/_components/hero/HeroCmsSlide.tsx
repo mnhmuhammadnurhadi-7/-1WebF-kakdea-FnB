@@ -63,23 +63,23 @@ export function HeroCmsSlide({
       <div className="relative z-10 flex flex-col gap-3">
         <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#EAF4F8] px-2.5 py-1">
           <span className="h-1.5 w-1.5 rounded-full bg-[#0B70B8]" />
-          <span className="text-[9px] font-semibold text-[#24487A]">
+          <span className="text-[10px] font-semibold text-[#24487A] lg:text-[12px]">
             Garansi cold-chain 100% segar H+0
           </span>
         </div>
 
         <div className="space-y-1">
-          <h1 className="max-w-[390px] whitespace-pre-line text-[30px] font-extrabold leading-[1.02] tracking-[-0.035em] text-[#17203A]">
+          <h1 className="max-w-[460px] whitespace-pre-line text-[34px] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#17203A] lg:text-[44px]">
             {headline?.judul || "Sensasi Kelezatan\nAutentik & Segar\ndari Resep Pilihan\nSOJU"}
           </h1>
           {headline?.subJudul && (
-            <p className="whitespace-pre-line text-[12px] font-semibold text-[#006C4A]">
+            <p className="whitespace-pre-line text-[14px] font-semibold text-[#006C4A] lg:text-[16px]">
               {headline.subJudul}
             </p>
           )}
         </div>
 
-        <p className="max-w-[54ch] whitespace-pre-line text-[10px] leading-[16px] text-[#50566A]">
+        <p className="max-w-[54ch] whitespace-pre-line text-[12px] leading-[19px] text-[#50566A] lg:text-[14px] lg:leading-[22px]">
           {headline?.konten ||
             "Dibuat dari bahan pilihan segar tanpa pengawet sintetik, praktis disiapkan kapan saja untuk keluarga di rumah."}
         </p>
@@ -87,7 +87,7 @@ export function HeroCmsSlide({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/customer/menu"
-            className="c-press inline-flex h-7 items-center justify-center rounded-full bg-[#00236F] px-4 text-[10px] font-semibold text-white"
+            className="c-press inline-flex h-9 items-center justify-center rounded-full bg-[#00236F] px-5 text-[12px] font-semibold text-white lg:h-10 lg:text-[13px]"
           >
             Lihat Semua Menu
           </Link>
@@ -112,7 +112,7 @@ export function HeroCmsSlide({
               onTouchEnd={(event) => event.stopPropagation()}
               onDragStart={(event) => event.preventDefault()}
               aria-label={`Pesan ${heroItem.namaBarang}`}
-              className="group absolute left-1/2 top-1/2 z-10 h-[74%] w-[74%] -translate-x-1/2 -translate-y-1/2 touch-pan-y cursor-grab select-none overflow-hidden rounded-full active:cursor-grabbing"
+              className="group absolute left-1/2 top-1/2 z-10 h-[88%] w-[88%] -translate-x-1/2 -translate-y-1/2 touch-pan-y cursor-grab select-none overflow-hidden rounded-full active:cursor-grabbing"
             >
               <ProductVisual
                 src={heroItem.gambar}
