@@ -121,21 +121,21 @@ export function HeroCmsSlide({
                 className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
               />
             </button>
-            {hasProductCarousel && (
+            {(hasCarousel || hasProductCarousel) && (
               <>
                 <button
                   type="button"
                   onClick={onPrevSlide}
-                  aria-label="Produk sebelumnya"
-                  className="c-press absolute left-[14px] top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-sm"
+                  aria-label={hasCarousel ? "Slide sebelumnya" : "Produk sebelumnya"}
+                  className="c-press absolute -left-5 top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-sm"
                 >
                   <span aria-hidden="true">‹</span>
                 </button>
                 <button
                   type="button"
                   onClick={onNextSlide}
-                  aria-label="Produk berikutnya"
-                  className="c-press absolute right-[14px] top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-sm"
+                  aria-label={hasCarousel ? "Slide berikutnya" : "Produk berikutnya"}
+                  className="c-press absolute -right-5 top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-sm"
                 >
                   <span aria-hidden="true">›</span>
                 </button>
