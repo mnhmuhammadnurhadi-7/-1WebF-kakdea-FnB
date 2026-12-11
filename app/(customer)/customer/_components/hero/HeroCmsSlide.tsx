@@ -56,7 +56,7 @@ export function HeroCmsSlide({
 
   return (
     <div
-      className={`grid h-full min-h-[280px] grid-cols-1 items-center gap-4 py-4 md:grid-cols-[1.15fr_0.85fr] md:gap-2 md:py-0 lg:min-h-[320px] ${
+      className={`grid h-full min-h-[280px] grid-cols-1 items-center gap-4 py-4 md:grid-cols-[1.15fr_0.85fr] md:gap-2 md:py-0 lg:min-h-[min(36vw,450px)] ${
         hasCarousel ? "pb-9 md:pb-8" : ""
       }`}
     >
@@ -95,8 +95,8 @@ export function HeroCmsSlide({
       </div>
 
       {heroItem && (
-        <div className="relative hidden h-[280px] items-center justify-center md:flex lg:h-[320px]">
-          <div className="relative h-[278px] w-[278px] lg:h-[320px] lg:w-[320px]">
+        <div className="relative hidden h-[280px] items-center justify-center md:flex lg:h-[min(36vw,450px)]">
+          <div className="relative h-[278px] w-[278px] lg:h-[min(36vw,450px)] lg:w-[min(36vw,450px)]">
             <div className="absolute inset-0 rounded-full bg-[linear-gradient(145deg,#F0D8E8_0%,#D9E7F7_48%,#A7E7DF_100%)] p-[10px] shadow-[0_12px_30px_rgba(44,74,150,0.08)]">
               <div className="h-full w-full rounded-full bg-[#FFF1D5] ring-[5px] ring-white" />
             </div>
@@ -112,7 +112,7 @@ export function HeroCmsSlide({
               onTouchEnd={(event) => event.stopPropagation()}
               onDragStart={(event) => event.preventDefault()}
               aria-label={`Pesan ${heroItem.namaBarang}`}
-              className="group absolute left-1/2 top-1/2 z-10 h-[206px] w-[206px] -translate-x-1/2 -translate-y-1/2 touch-pan-y cursor-grab select-none overflow-hidden rounded-full active:cursor-grabbing lg:h-[236px] lg:w-[236px]"
+              className="group absolute left-1/2 top-1/2 z-10 h-[74%] w-[74%] -translate-x-1/2 -translate-y-1/2 touch-pan-y cursor-grab select-none overflow-hidden rounded-full active:cursor-grabbing"
             >
               <ProductVisual
                 src={heroItem.gambar}
