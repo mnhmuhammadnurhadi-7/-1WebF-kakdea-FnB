@@ -97,7 +97,7 @@ export function HeroCmsSlide({
       {heroItem && (
         <div className="relative hidden h-[280px] items-center justify-center md:flex lg:h-[min(36vw,450px)]">
           <div className="relative h-[278px] w-[278px] lg:h-[min(36vw,450px)] lg:w-[min(36vw,450px)]">
-            <div className="absolute inset-0 rounded-full bg-[linear-gradient(145deg,#F0D8E8_0%,#D9E7F7_48%,#A7E7DF_100%)] p-[10px] shadow-[0_12px_30px_rgba(44,74,150,0.08)]">
+            <div className="absolute inset-0 rounded-full bg-[linear-gradient(145deg,#F0D8E8_0%,#D9E7F7_48%,#A7E7DF_100%)] p-[9px] shadow-[0_18px_42px_rgba(44,74,150,0.14)]">
               <div className="h-full w-full rounded-full bg-[#FFF1D5] ring-[5px] ring-white" />
             </div>
             <button
@@ -112,7 +112,7 @@ export function HeroCmsSlide({
               onTouchEnd={(event) => event.stopPropagation()}
               onDragStart={(event) => event.preventDefault()}
               aria-label={`Pesan ${heroItem.namaBarang}`}
-              className="group absolute left-1/2 top-1/2 z-10 h-[88%] w-[88%] -translate-x-1/2 -translate-y-1/2 touch-pan-y cursor-grab select-none overflow-hidden rounded-full active:cursor-grabbing"
+              className="group absolute left-1/2 top-1/2 z-10 h-[91%] w-[91%] -translate-x-1/2 -translate-y-1/2 touch-pan-y cursor-grab select-none overflow-hidden rounded-full active:cursor-grabbing"
             >
               <ProductVisual
                 src={heroItem.gambar}
@@ -126,16 +126,16 @@ export function HeroCmsSlide({
                 <button
                   type="button"
                   onClick={onPrevSlide}
-                  aria-label={hasCarousel ? "Slide sebelumnya" : "Produk sebelumnya"}
-                  className="c-press absolute -left-5 top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-sm"
+                  aria-label="Produk sebelumnya"
+                  className="c-press absolute -left-5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-[0_4px_12px_rgba(23,32,58,0.12)] transition hover:border-[#B8C5E8] hover:bg-[#F7F9FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A]"
                 >
                   <span aria-hidden="true">‹</span>
                 </button>
                 <button
                   type="button"
                   onClick={onNextSlide}
-                  aria-label={hasCarousel ? "Slide berikutnya" : "Produk berikutnya"}
-                  className="c-press absolute -right-5 top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-sm"
+                  aria-label="Produk berikutnya"
+                  className="c-press absolute -right-5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-[0_4px_12px_rgba(23,32,58,0.12)] transition hover:border-[#B8C5E8] hover:bg-[#F7F9FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A]"
                 >
                   <span aria-hidden="true">›</span>
                 </button>

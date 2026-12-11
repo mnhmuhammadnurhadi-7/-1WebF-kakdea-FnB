@@ -242,8 +242,8 @@ export function HeroPromoShowcase({
                       hasCarousel
                       hasProductCarousel={hasHeroProductCarousel}
                       onSelectProduct={onSelectProduct}
-                      onPrevSlide={goToPrev}
-                      onNextSlide={goToNext}
+                      onPrevSlide={goToPrevHeroProduct}
+                      onNextSlide={goToNextHeroProduct}
                     />
                   ) : slide.kind === "photo_banner" ? (
                     <HeroPhotoBannerSlide banner={slide.banner} />
