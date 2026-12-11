@@ -121,7 +121,7 @@ export function HeroCmsSlide({
                 className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
               />
             </button>
-            {(hasCarousel || hasProductCarousel) && (
+            {hasProductCarousel && (
               <>
                 <button
                   type="button"
