@@ -1,4 +1,3 @@
-import { getDemoExportRows, getDemoFreeTable, handleDemoPreviewRequest, isDemoPreviewSession } from './demo-preview';
 import { ApiError } from './errorHumanizer';
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1';
 const ADMIN_SESSION_HINT_KEY = 'soju_admin_signed_in';
@@ -50,9 +49,6 @@ async function apiRequest<T>(
 ): Promise<T> {
   const { requiresAuth = true, _retried = false, ...fetchOptions } = options;
 
-  if (isDemoPreviewSession()) {
-    return handleDemoPreviewRequest<T>(endpoint, fetchOptions);
-  }
   const url = `${API_BASE_URL}${endpoint}`;
 
   const headers: Record<string, string> = {
@@ -89,7 +85,6 @@ async function apiRequest<T>(
 // Auth API
 export const authApi = {
   isAuthenticated: () =>
-    isDemoPreviewSession() ||
     (typeof window !== 'undefined' && window.localStorage.getItem(ADMIN_SESSION_HINT_KEY) === '1'),
 
   login: async (email: string, password: string) => {
@@ -165,12 +160,10 @@ export const authApi = {
 
   logout: () => {
     setAdminSessionHint(false);
-    if (!isDemoPreviewSession()) {
-      void fetch(`${API_BASE_URL}/auth/logout`, {
-        method: 'POST',
-        credentials: 'include',
-      }).catch(() => undefined);
-    }
+    void fetch(`${API_BASE_URL}/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    }).catch(() => undefined);
   },
 };
 
@@ -248,9 +241,6 @@ export const productsApi = {
 // Public Products API (untuk customer page - tanpa auth)
 export const publicProductsApi = {
   getAll: async (search?: string) => {
-    if (isDemoPreviewSession()) {
-      return handleDemoPreviewRequest<{ success: boolean; data: any }>(`/products?search=${encodeURIComponent(search || '')}`);
-    }
     const baseUrl = API_BASE_URL.replace('/api/v1', '/api/public');
     const url = search ? `${baseUrl}/products?search=${encodeURIComponent(search)}` : `${baseUrl}/products`;
     const response = await fetch(url);
@@ -259,9 +249,6 @@ export const publicProductsApi = {
   },
 
   getById: async (id: number) => {
-    if (isDemoPreviewSession()) {
-      return handleDemoPreviewRequest<{ success: boolean; data: any }>(`/products/${id}`);
-    }
     const url = `${API_BASE_URL.replace('/api/v1', '/api/public')}/products/${id}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error('Failed to fetch product');
@@ -486,19 +473,6 @@ export const reportsApi = {
   },
 
   exportTransactions: async (filters?: { jenis_transaksi_id?: number; tanggal_mulai?: string; tanggal_selesai?: string }) => {
-    if (isDemoPreviewSession()) {
-      const rows = getDemoExportRows();
-      const csv = ["Kode,Tanggal,Detail,Nominal", ...rows.map((row) => `"${row.kode}","${row.tanggal}","${row.detail}",${row.nominal}`)].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `transaksi_${Date.now()}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(link.href);
-      return;
-    }
     const params = new URLSearchParams();
     if (filters?.jenis_transaksi_id) params.append('jenis_transaksi_id', filters.jenis_transaksi_id.toString());
     if (filters?.tanggal_mulai) params.append('tanggal_mulai', filters.tanggal_mulai);
@@ -524,20 +498,6 @@ export const reportsApi = {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '') || `tabel_${tableId}`;
-    if (isDemoPreviewSession()) {
-      const table = getDemoFreeTable(tableId);
-      const columnNames = table?.kolom.map((column) => column.namaKolom) || ["Data"];
-      const csv = [columnNames.join(","), ...(table?.baris.map((row) => columnNames.map((_, index) => row.data[String(index + 1)] || "").join(",")) || [])].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `${safeBaseName}_${Date.now()}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(link.href);
-      return;
-    }
     const url = `${API_BASE_URL}/reports/export/free-table/${tableId}`;
     let response = await fetch(url, { credentials: 'include' });
     if (response.status === 401 && (await tryRefreshAdminSession())) {
@@ -970,9 +930,6 @@ export const cmsApi = {
 // Public CMS API (untuk customer page - tanpa auth)
 export const publicCmsApi = {
   getContent: async (key?: string) => {
-    if (isDemoPreviewSession()) {
-      return handleDemoPreviewRequest<{ success: boolean; data: any }>(`/cms/content${key ? `?key=${encodeURIComponent(key)}` : ''}`);
-    }
     const params = key ? `?key=${key}` : '';
     const url = `${API_BASE_URL.replace('/api/v1', '/api/public')}/cms/content${params}`;
     const response = await fetch(url);
@@ -981,9 +938,6 @@ export const publicCmsApi = {
   },
 
   getContentByKey: async (key: string) => {
-    if (isDemoPreviewSession()) {
-      return handleDemoPreviewRequest<{ success: boolean; data: any }>(`/cms/content/${encodeURIComponent(key)}`);
-    }
     const url = `${API_BASE_URL.replace('/api/v1', '/api/public')}/cms/content/${key}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error('Failed to fetch public content');
@@ -1526,9 +1480,6 @@ export const publicPromosApi = {
     success: boolean;
     data: { rules: PromoRuleItem[]; vouchers: VoucherItem[] };
   }> => {
-    if (isDemoPreviewSession()) {
-      return { success: true, data: { rules: [], vouchers: [] } };
-    }
     const url = `${API_BASE_URL.replace('/api/v1', '/api/public')}/promos`;
     const response = await fetch(url);
     if (!response.ok) throw new Error('Failed to fetch public promos');

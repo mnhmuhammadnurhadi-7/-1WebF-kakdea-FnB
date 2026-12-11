@@ -1,5 +1,7 @@
+"use client";
+
+import { useRef, type PointerEvent } from "react";
 import Link from "next/link";
-import { Sparkles } from "@/components/ui/Icons";
 import { ProductVisual } from "../ProductVisual";
 import type { HeroHeadlineContent, HeroProductItem } from "./types";
 
@@ -7,88 +9,139 @@ interface HeroCmsSlideProps {
   headline: HeroHeadlineContent | null;
   heroItem: HeroProductItem | null;
   hasCarousel: boolean;
+  hasProductCarousel: boolean;
   onSelectProduct: (product: HeroProductItem) => void;
+  onPrevSlide: () => void;
+  onNextSlide: () => void;
 }
 
 export function HeroCmsSlide({
   headline,
   heroItem,
   hasCarousel,
+  hasProductCarousel,
   onSelectProduct,
+  onPrevSlide,
+  onNextSlide,
 }: HeroCmsSlideProps) {
+  const pointerStartX = useRef<number | null>(null);
+  const suppressClick = useRef(false);
+
+  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerStartX.current = event.clientX;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerUp = (event: PointerEvent<HTMLButtonElement>) => {
+    const startX = pointerStartX.current;
+    pointerStartX.current = null;
+    if (startX === null) return;
+
+    const deltaX = event.clientX - startX;
+    if (Math.abs(deltaX) < 40) return;
+
+    suppressClick.current = true;
+    if (deltaX < 0) onNextSlide();
+    else onPrevSlide();
+  };
+
+  const handleProductClick = () => {
+    if (suppressClick.current) {
+      suppressClick.current = false;
+      return;
+    }
+    if (heroItem) onSelectProduct(heroItem);
+  };
+
   return (
     <div
-      className={`grid h-full grid-cols-1 items-center gap-7 rounded-[28px] border border-[#E2E7FF] bg-white p-6 shadow-[0_14px_38px_-18px_rgba(0,35,111,0.16)] sm:p-8 lg:grid-cols-12 lg:p-10 ${
-        hasCarousel ? "pb-14 sm:pb-14 lg:pb-14" : ""
+      className={`grid h-full min-h-[280px] grid-cols-1 items-center gap-4 py-4 md:grid-cols-[1.15fr_0.85fr] md:gap-2 md:py-0 ${
+        hasCarousel ? "pb-9 md:pb-8" : ""
       }`}
     >
-      <div className="flex flex-col gap-5 lg:col-span-7">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[#EAEDFF] px-3.5 py-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-[#1565F5]" />
-          <span className="text-[12.5px] font-semibold text-[#00236F]">
-            Masakan Segar &amp; Frozen Food Pilihan SOJU
+      <div className="relative z-10 flex flex-col gap-3">
+        <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#EAF4F8] px-2.5 py-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#0B70B8]" />
+          <span className="text-[9px] font-semibold text-[#24487A]">
+            Garansi cold-chain 100% segar H+0
           </span>
         </div>
 
-        <div className="space-y-2">
-          <h1 className="whitespace-pre-line text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#00236F] sm:text-[40px] lg:text-[42px]">
-            {headline?.judul || "Sajian Lezat & Frozen Food Higienis dari Dapur SOJU"}
+        <div className="space-y-1">
+          <h1 className="max-w-[390px] whitespace-pre-line text-[30px] font-extrabold leading-[1.02] tracking-[-0.035em] text-[#17203A]">
+            {headline?.judul || "Sensasi Kelezatan\nAutentik & Segar\ndari Resep Pilihan\nSOJU"}
           </h1>
           {headline?.subJudul && (
-            <p className="whitespace-pre-line text-[16.5px] font-semibold text-[#006C4A] sm:text-[17px]">
+            <p className="whitespace-pre-line text-[12px] font-semibold text-[#006C4A]">
               {headline.subJudul}
             </p>
           )}
         </div>
 
-        <p className="max-w-[50ch] whitespace-pre-line text-[14.5px] leading-[24px] text-[#444651] sm:text-[15px] sm:leading-[25px]">
+        <p className="max-w-[54ch] whitespace-pre-line text-[10px] leading-[16px] text-[#50566A]">
           {headline?.konten ||
             "Dibuat dari bahan pilihan segar tanpa pengawet sintetik, praktis disiapkan kapan saja untuk keluarga di rumah."}
         </p>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/customer/menu"
-            className="c-press inline-flex h-12 items-center justify-center rounded-full bg-[#1565F5] px-7 text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#0B57D0] active:scale-[0.98]"
+            className="c-press inline-flex h-7 items-center justify-center rounded-full bg-[#00236F] px-4 text-[10px] font-semibold text-white"
           >
             Lihat Semua Menu
           </Link>
-          {heroItem && (
-            <button
-              type="button"
-              onClick={() => onSelectProduct(heroItem)}
-              className="c-press inline-flex h-12 items-center justify-center rounded-full border border-[#DAE2FD] bg-white px-6 text-[14.5px] font-semibold text-[#00236F] transition hover:bg-[#F5F8FF] active:scale-[0.98]"
-            >
-              Pesan {heroItem.namaBarang}
-            </button>
-          )}
         </div>
       </div>
 
       {heroItem && (
-        <div className="lg:col-span-5">
-          <button
-            type="button"
-            onClick={() => onSelectProduct(heroItem)}
-            aria-label={`Pesan ${heroItem.namaBarang}`}
-            className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F2F3FF]"
-          >
-            <ProductVisual
-              src={heroItem.gambar}
-              alt={heroItem.namaBarang}
-              eager
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#001B54]/85 via-[#001B54]/30 to-transparent p-4 text-left text-white">
-              <span className="inline-block rounded-full bg-[#82F5C1] px-2.5 py-0.5 text-[11px] font-bold text-[#00236F]">
-                Menu Unggulan
-              </span>
-              <p className="mt-1 text-base font-bold">{heroItem.namaBarang}</p>
-              <p className="text-sm font-semibold text-blue-100 tabular-nums">
-                Rp {Number(heroItem.hargaDefault || 0).toLocaleString("id-ID")}
-              </p>
+        <div className="relative hidden h-[280px] items-center justify-center md:flex">
+          <div className="relative h-[278px] w-[278px]">
+            <div className="absolute inset-0 rounded-full bg-[linear-gradient(145deg,#F0D8E8_0%,#D9E7F7_48%,#A7E7DF_100%)] p-[10px] shadow-[0_12px_30px_rgba(44,74,150,0.08)]">
+              <div className="h-full w-full rounded-full bg-[#FFF1D5] ring-[5px] ring-white" />
             </div>
-          </button>
+            <button
+              type="button"
+              onClick={handleProductClick}
+              onPointerDown={handlePointerDown}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={() => {
+                pointerStartX.current = null;
+              }}
+              onTouchStart={(event) => event.stopPropagation()}
+              onTouchEnd={(event) => event.stopPropagation()}
+              onDragStart={(event) => event.preventDefault()}
+              aria-label={`Pesan ${heroItem.namaBarang}`}
+              className="group absolute left-1/2 top-1/2 z-10 h-[206px] w-[206px] -translate-x-1/2 -translate-y-1/2 touch-pan-y cursor-grab select-none overflow-hidden rounded-full active:cursor-grabbing"
+            >
+              <ProductVisual
+                src={heroItem.gambar}
+                alt={heroItem.namaBarang}
+                eager
+                className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
+              />
+            </button>
+            {hasProductCarousel && (
+              <>
+                <button
+                  type="button"
+                  onClick={onPrevSlide}
+                  aria-label="Produk sebelumnya"
+                  className="c-press absolute left-[14px] top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-sm"
+                >
+                  <span aria-hidden="true">‹</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onNextSlide}
+                  aria-label="Produk berikutnya"
+                  className="c-press absolute right-[14px] top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E8EF] bg-white text-[#1E3A8A] shadow-sm"
+                >
+                  <span aria-hidden="true">›</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>

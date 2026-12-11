@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { isDemoPreviewSession } from "@/lib/demo-preview";
 import { AboutModal } from "./AboutModal";
 import { Button } from "./Button";
 import { CmsHeader } from "./CmsHeader";
@@ -32,10 +31,6 @@ export function CmsView() {
 
   useEffect(() => {
     let active = true;
-    if (isDemoPreviewSession()) {
-      setIsSuperAdmin(true);
-      return;
-    }
     api.auth
       .getMe()
       .then((res) => {

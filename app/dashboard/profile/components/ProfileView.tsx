@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { isDemoPreviewSession } from "@/lib/demo-preview";
 import { AkunTab } from "./AkunTab";
 import { PengaturanTab } from "./PengaturanTab";
 import { ProfileHeader } from "./ProfileHeader";

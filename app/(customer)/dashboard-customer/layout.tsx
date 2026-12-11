@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { customerApi } from "@/lib/customerApi";
 import { CartProvider } from "@/components/customer/CartContext";
 import { NotificationMenu } from "@/components/topbar/NotificationMenu";
-import { isDemoPreviewSession } from "@/lib/demo-preview";
 
 const nav = [
   { href: "/customer", label: "Beranda" },
@@ -20,10 +19,6 @@ export default function CustomerDashboardLayout({ children }: { children: React.
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    if (isDemoPreviewSession()) {
-      setChecking(false);
-      return;
-    }
     if (!customerApi.isAuthenticated()) {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
       return;

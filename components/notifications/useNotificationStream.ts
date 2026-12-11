@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type NotificationItem } from "@/lib/api";
 import { customerApi } from "@/lib/customerApi";
-import { isDemoPreviewSession } from "@/lib/demo-preview";
 import { isAuthOrRateLimitError } from "@/lib/errorHumanizer";
 import { showOsNotification } from "@/lib/pushNotifications";
 
@@ -56,7 +55,7 @@ export function useNotificationStream(mode: NotificationMode, enabled = true) {
 
   const refresh = useCallback(
     async (silent = false) => {
-      if (!enabled || isDemoPreviewSession() || stoppedRef.current) return;
+      if (!enabled || stoppedRef.current) return;
       if (!silent) setLoading(true);
       try {
         const res = await client.getAll({ limit: 40 });
@@ -107,7 +106,6 @@ export function useNotificationStream(mode: NotificationMode, enabled = true) {
       if (
         disposed ||
         stoppedRef.current ||
-        isDemoPreviewSession() ||
         typeof window === "undefined" ||
         typeof EventSource === "undefined"
       ) {

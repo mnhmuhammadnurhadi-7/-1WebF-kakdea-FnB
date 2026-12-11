@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, ChevronUp, Copy, CreditCard, RefreshCw, ShieldCheck } from "@/components/ui/Icons";
 import { customerApi } from "@/lib/customerApi";
-import { isDemoPreviewSession } from "@/lib/demo-preview";
 import { humanizeApiError, isAuthOrRateLimitError } from "@/lib/errorHumanizer";
 import { FormErrorCard } from "@/components/ui/FormErrorCard";
 import {
@@ -104,7 +103,7 @@ export default function CustomerPaymentVerificationPage() {
   // Muat detail pesanan & konfigurasi publik Midtrans + langsung cek status 1x
   useEffect(() => {
     if (!orderParam) return;
-    if (!isDemoPreviewSession() && !customerApi.isAuthenticated()) {
+    if (!customerApi.isAuthenticated()) {
       router.replace(
         `/login?next=${encodeURIComponent(`/customer/pembayaran/${orderParam}`)}`
       );
@@ -185,7 +184,7 @@ export default function CustomerPaymentVerificationPage() {
 
   // SSE real-time listener untuk PEMBAYARAN_LUNAS (dengan auto-reconnect)
   useEffect(() => {
-    if (!isPending || !order?.id || isDemoPreviewSession()) return;
+    if (!isPending || !order?.id) return;
     const targetId = order.id;
     let source: EventSource | null = null;
     let reconnectTimer: number | null = null;

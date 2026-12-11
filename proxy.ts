@@ -4,15 +4,6 @@ const ADMIN_ACCESS_COOKIE = "soju_admin_access";
 const ADMIN_REFRESH_COOKIE = "soju_admin_refresh";
 const CUSTOMER_ACCESS_COOKIE = "soju_customer_access";
 const CUSTOMER_REFRESH_COOKIE = "soju_customer_refresh";
-const DEMO_PREVIEW_COOKIE = "soju_demo_preview";
-
-function isDevDemoPreview(request: NextRequest): boolean {
-  const allowed =
-    process.env.NODE_ENV !== "production" ||
-    process.env.NEXT_PUBLIC_ALLOW_DEMO_PREVIEW === "true";
-  if (!allowed) return false;
-  return request.cookies.get(DEMO_PREVIEW_COOKIE)?.value === "1";
-}
 
 /**
  * Lapisan gerbang awal optimistik (Next.js 16 proxy.ts).
@@ -25,8 +16,7 @@ export function proxy(request: NextRequest) {
   if (pathname.startsWith("/dashboard-customer")) {
     const hasCustomerSession =
       Boolean(request.cookies.get(CUSTOMER_ACCESS_COOKIE)?.value) ||
-      Boolean(request.cookies.get(CUSTOMER_REFRESH_COOKIE)?.value) ||
-      isDevDemoPreview(request);
+      Boolean(request.cookies.get(CUSTOMER_REFRESH_COOKIE)?.value);
 
     if (!hasCustomerSession) {
       const loginUrl = new URL("/login", request.url);
@@ -39,8 +29,7 @@ export function proxy(request: NextRequest) {
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
     const hasAdminSession =
       Boolean(request.cookies.get(ADMIN_ACCESS_COOKIE)?.value) ||
-      Boolean(request.cookies.get(ADMIN_REFRESH_COOKIE)?.value) ||
-      isDevDemoPreview(request);
+      Boolean(request.cookies.get(ADMIN_REFRESH_COOKIE)?.value);
 
     if (!hasAdminSession) {
       const loginUrl = new URL("/login", request.url);

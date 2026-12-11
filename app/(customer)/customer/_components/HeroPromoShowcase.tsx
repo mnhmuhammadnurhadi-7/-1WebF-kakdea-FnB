@@ -51,10 +51,15 @@ export function HeroPromoShowcase({
 }: HeroPromoShowcaseProps) {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [activeIndex, setActiveIndex] = useState(0);
+  const [activeHeroProductIndex, setActiveHeroProductIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  const heroItem = featuredProducts[0] || products[0] || null;
+  const heroProducts = featuredProducts.length > 0 ? featuredProducts : products;
+  const heroProductIndex =
+    heroProducts.length > 0 ? activeHeroProductIndex % heroProducts.length : 0;
+  const heroItem = heroProducts[heroProductIndex] || null;
+  const hasHeroProductCarousel = heroProducts.length > 1;
 
   const activePhotoBanners = useMemo(
     () =>
@@ -138,6 +143,20 @@ export function HeroPromoShowcase({
     );
   }, [slides.length]);
 
+  const goToNextHeroProduct = useCallback(() => {
+    setActiveHeroProductIndex((prev) =>
+      heroProducts.length > 0 ? (prev + 1) % heroProducts.length : 0
+    );
+  }, [heroProducts.length]);
+
+  const goToPrevHeroProduct = useCallback(() => {
+    setActiveHeroProductIndex((prev) =>
+      heroProducts.length > 0
+        ? (prev - 1 + heroProducts.length) % heroProducts.length
+        : 0
+    );
+  }, [heroProducts.length]);
+
   useEffect(() => {
     if (!hasCarousel || isPaused) return;
     const timer = window.setInterval(() => {
@@ -154,7 +173,10 @@ export function HeroPromoShowcase({
             headline={headline}
             heroItem={heroItem}
             hasCarousel={false}
+            hasProductCarousel={hasHeroProductCarousel}
             onSelectProduct={onSelectProduct}
+            onPrevSlide={goToPrevHeroProduct}
+            onNextSlide={goToNextHeroProduct}
           />
         </div>
       </section>
@@ -219,7 +241,10 @@ export function HeroPromoShowcase({
                       headline={headline}
                       heroItem={heroItem}
                       hasCarousel
+                      hasProductCarousel={hasHeroProductCarousel}
                       onSelectProduct={onSelectProduct}
+                      onPrevSlide={goToPrevHeroProduct}
+                      onNextSlide={goToNextHeroProduct}
                     />
                   ) : slide.kind === "photo_banner" ? (
                     <HeroPhotoBannerSlide banner={slide.banner} />

@@ -9,7 +9,6 @@ import {
   type CustomerCheckoutPricingPreview,
   type CustomerProfile,
 } from "@/lib/customerApi";
-import { isDemoPreviewSession } from "@/lib/demo-preview";
 import { humanizeApiError } from "@/lib/errorHumanizer";
 import { FieldErrorCard } from "@/components/ui/FieldErrorCard";
 import { FormErrorCard } from "@/components/ui/FormErrorCard";
@@ -33,7 +32,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!isDemoPreviewSession() && !customerApi.isAuthenticated()) {
+    if (!customerApi.isAuthenticated()) {
       router.replace(`/login?next=${encodeURIComponent("/customer/checkout")}`);
       return;
     }

@@ -55,7 +55,6 @@ export function PreferensiCard({ pengaturan, onPengaturan, onSave }: PreferensiC
         </p>
         <div className="flex flex-col gap-2 pl-7">
           <Button variant="danger" size="sm" className="justify-start">Export Semua Data (CSV)</Button>
-          <Button variant="danger" size="sm" className="justify-start">Reset Data Demo</Button>
         </div>
       </div>
 

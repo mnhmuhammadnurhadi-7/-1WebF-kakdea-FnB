@@ -5,7 +5,6 @@ import { ToastProvider } from "@/components/feedback/ToastProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { isDemoPreviewSession } from "@/lib/demo-preview";
 
 /** Rangka bersama semua halaman dashboard: sidebar + topbar, dan penampung toast untuk pesan sukses/gagal. */
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -19,14 +18,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     let active = true;
-    if (isDemoPreviewSession()) {
-      Promise.resolve().then(() => {
-        if (active) setRole("SUPER_ADMIN");
-      });
-      return () => {
-        active = false;
-      };
-    }
     api.auth.getMe().then((response) => {
       if (!active) return;
       const userRole = String(response.data?.peran || "ADMIN");

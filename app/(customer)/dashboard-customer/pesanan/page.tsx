@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Check, CheckCircle2, Copy, CreditCard, RefreshCw, RotateCcw, ShoppingBag } from "@/components/ui/Icons";
 import { customerApi } from "@/lib/customerApi";
 import { useCart } from "@/components/customer/CartContext";
-import { isDemoPreviewSession } from "@/lib/demo-preview";
 import { humanizeApiError, isAuthOrRateLimitError } from "@/lib/errorHumanizer";
 import { PageErrorCard } from "@/components/ui/PageErrorCard";
 import { FormErrorCard } from "@/components/ui/FormErrorCard";
@@ -273,7 +272,6 @@ function CustomerOrdersContent() {
 
   // SSE real-time refresh saat status pesanan/pembayaran berubah
   useEffect(() => {
-    if (isDemoPreviewSession()) return;
     let source: EventSource | null = null;
     try {
       source = new EventSource(customerApi.notifications.streamUrl, {

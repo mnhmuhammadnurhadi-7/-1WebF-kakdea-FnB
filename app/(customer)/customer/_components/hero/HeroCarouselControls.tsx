@@ -20,22 +20,26 @@ export function HeroCarouselControls({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={onPrev}
-        aria-label="Slide sebelumnya"
-        className="c-press absolute -left-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#DAE2FD] bg-white/95 text-[#00236F] shadow-[0_8px_24px_-6px_rgba(0,35,111,0.3)] backdrop-blur-sm transition hover:bg-[#F2F5FF] active:scale-95 lg:inline-flex"
-      >
-        <ChevronLeft className="h-5 w-5" />
-      </button>
-      <button
-        type="button"
-        onClick={onNext}
-        aria-label="Slide berikutnya"
-        className="c-press absolute -right-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#DAE2FD] bg-white/95 text-[#00236F] shadow-[0_8px_24px_-6px_rgba(0,35,111,0.3)] backdrop-blur-sm transition hover:bg-[#F2F5FF] active:scale-95 lg:inline-flex"
-      >
-        <ChevronRight className="h-5 w-5" />
-      </button>
+      {!isLightSlide && (
+        <>
+          <button
+            type="button"
+            onClick={onPrev}
+            aria-label="Slide sebelumnya"
+            className="c-press absolute -left-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#DAE2FD] bg-white/95 text-[#00236F] shadow-[0_8px_24px_-6px_rgba(0,35,111,0.3)] backdrop-blur-sm transition hover:bg-[#F2F5FF] active:scale-95 lg:inline-flex"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            aria-label="Slide berikutnya"
+            className="c-press absolute -right-3 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#DAE2FD] bg-white/95 text-[#00236F] shadow-[0_8px_24px_-6px_rgba(0,35,111,0.3)] backdrop-blur-sm transition hover:bg-[#F2F5FF] active:scale-95 lg:inline-flex"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </>
+      )}
 
       {/* Dots indikator berada di bagian bawah-tengah DI DALAM kartu banner */}
       <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-20 flex items-center justify-center px-4">

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import { isDemoPreviewSession } from "@/lib/demo-preview";
 import { humanizeApiError } from "@/lib/errorHumanizer";
 import {
   ORDER_STATUS_KEYS,
@@ -46,7 +45,6 @@ export function useAdminOrders() {
   }, [load]);
 
   useEffect(() => {
-    if (isDemoPreviewSession()) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         void load({ sync: false, silent: true });
@@ -62,7 +60,7 @@ export function useAdminOrders() {
 
   // Dengarkan event terpadu dari NotificationBellMenu / useNotificationStream (tanpa membuka koneksi SSE ganda)
   useEffect(() => {
-    if (isDemoPreviewSession() || typeof window === "undefined") return;
+    if (typeof window === "undefined") return;
 
     const onNotif = (evt: Event) => {
       const detail = (evt as CustomEvent<{

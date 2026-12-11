@@ -1,4 +1,3 @@
-import { isDemoPreviewSession } from "./demo-preview";
 import { ApiError } from "./errorHumanizer";
 
 const API_ROOT = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1").replace(/\/api\/v1\/?$/, "");
@@ -83,99 +82,6 @@ async function tryRefreshCustomerSession(): Promise<boolean> {
 }
 
 async function request<T>(path: string, options: RequestInit = {}, requiresAuth = true): Promise<T> {
-  if (isDemoPreviewSession()) {
-    const method = (options.method || "GET").toUpperCase();
-    const body = typeof options.body === "string" ? JSON.parse(options.body) : {};
-    if (path === "/profil" || path === "/auth/daftar" || path === "/auth/masuk") {
-      if (path === "/profil" && method === "PATCH") {
-        const raw = localStorage.getItem("soju_customer_profile");
-        const current = raw ? JSON.parse(raw) : { id: 1, nama: "Budi Santoso", email: "budi@demo.local", noTelepon: "0812-3456-7890", alamat: "Jl. Demo No. 10, Bandung" };
-        const profile = { ...current, ...body };
-        localStorage.setItem("soju_customer_profile", JSON.stringify(profile));
-        return { success: true, data: profile } as T;
-      }
-      const raw = localStorage.getItem("soju_customer_profile");
-      const profile = raw ? JSON.parse(raw) : { id: 1, nama: "Budi Santoso", email: "budi@demo.local", noTelepon: "0812-3456-7890", alamat: "Jl. Demo No. 10, Bandung" };
-      localStorage.setItem("soju_customer_profile", JSON.stringify(profile));
-      return { success: true, data: path === "/profil" ? profile : { token: "soju-customer-preview", customer: profile } } as T;
-    }
-    if (path === "/keranjang" && method === "PUT") {
-      const localRaw = localStorage.getItem("soju_customer_cart");
-      let localItems: any[] = [];
-      try {
-        localItems = JSON.parse(localRaw || "[]");
-      } catch {
-        localItems = [];
-      }
-      const payload = (body.items || []).map((item: any) => {
-        const local = localItems.find((entry: any) => Number(entry.productId) === Number(item.productId) && entry.varian === item.varian);
-        return { ...item, nama: local?.nama || "Menu SOJU", harga: local?.harga || 0, satuan: local?.satuan || "", gambar: local?.gambar || null };
-      });
-      localStorage.setItem("soju_customer_cart", JSON.stringify(payload));
-      return { success: true, data: { jumlahItem: (body.items || []).length } } as T;
-    }
-    if (path === "/keranjang") {
-      const cart = JSON.parse(localStorage.getItem("soju_customer_cart") || "[]");
-      return { success: true, data: cart } as T;
-    }
-    if (path === "/checkout/preview" && method === "POST") {
-      const cart = JSON.parse(localStorage.getItem("soju_customer_cart") || "[]");
-      const subtotalNormal = cart.reduce((sum: number, item: any) => sum + Number(item.harga || 0) * Number(item.jumlah || 0), 0);
-      return {
-        success: true,
-        data: {
-          subtotalNormal,
-          ongkir: 0,
-          diskonPromo: 0,
-          diskonVoucher: 0,
-          totalDiskon: 0,
-          totalAkhir: subtotalNormal,
-          aturanDipakai: [],
-          voucherDipakai: null,
-          alasanVoucherDitolak: body.voucherKode ? `Mode pratinjau demo: kode "${body.voucherKode}" hanya aktif di server produksi.` : null,
-          availableVouchers: [],
-        },
-      } as T;
-    }
-    if (path === "/checkout" && method === "POST") {
-      const cart = JSON.parse(localStorage.getItem("soju_customer_cart") || "[]");
-      const raw = localStorage.getItem("soju_customer_profile");
-      const profile = raw ? JSON.parse(raw) : { id: 1, nama: "Budi Santoso", email: "budi@demo.local", noTelepon: "0812-3456-7890", alamat: "Jl. Demo No. 10, Bandung" };
-      const orders = JSON.parse(localStorage.getItem("soju_customer_orders") || "[]");
-      const order = { id: Date.now(), kode: `ORD-${String(Date.now()).slice(-6)}`, dibuatPada: new Date().toISOString(), status: "MENUNGGU_KONFIRMASI", alamat: body.alamat || profile.alamat, total: cart.reduce((sum: number, item: any) => sum + Number(item.harga || 0) * Number(item.jumlah || 0), 0), item: cart.map((item: any, index: number) => ({ id: index + 1, namaProduk: item.nama || "Produk SOJU", varian: item.varian || "", jumlah: item.jumlah, subtotal: Number(item.harga || 0) * Number(item.jumlah || 0) })) };
-      localStorage.setItem("soju_customer_orders", JSON.stringify([order, ...orders]));
-      localStorage.setItem("soju_customer_cart", "[]");
-      return { success: true, data: order, message: "Pesanan demo berhasil dibuat" } as T;
-    }
-    if (path === "/auth/lupa-password" && method === "POST") {
-      return { success: true, data: null, message: "Jika email terdaftar dan aktif, tautan reset password telah dikirim ke email Anda." } as T;
-    }
-    if (path === "/auth/reset-password" && method === "POST") {
-      return { success: true, data: null, message: "Password berhasil diatur ulang. Silakan masuk dengan password baru Anda." } as T;
-    }
-    if (path === "/auth/verifikasi-email" && method === "POST") {
-      const raw = localStorage.getItem("soju_customer_profile");
-      const current = raw ? JSON.parse(raw) : { id: 1, nama: "Budi Santoso", email: "budi@demo.local", noTelepon: "0812-3456-7890", alamat: "Jl. Demo No. 10, Bandung" };
-      const verified = { ...current, emailTerverifikasiPada: new Date().toISOString() };
-      localStorage.setItem("soju_customer_profile", JSON.stringify(verified));
-      return { success: true, data: verified, message: "Email berhasil diverifikasi." } as T;
-    }
-    if (path === "/auth/kirim-ulang-verifikasi" && method === "POST") {
-      return { success: true, data: null, message: "Jika email terdaftar dan belum terverifikasi, tautan verifikasi baru telah dikirim ke email Anda." } as T;
-    }
-    if (path === "/ubah-password" && method === "POST") {
-      return { success: true, data: null, message: "Password berhasil diperbarui." } as T;
-    }
-    if (path === "/pesanan") {
-      const orders = JSON.parse(localStorage.getItem("soju_customer_orders") || "[]");
-      return { success: true, data: orders } as T;
-    }
-    if (/^\/pesanan\/[^/]+$/.test(path)) {
-      const id = Number(path.split("/").pop());
-      const orders = JSON.parse(localStorage.getItem("soju_customer_orders") || "[]");
-      return { success: true, data: orders.find((order: any) => Number(order.id) === id) || null } as T;
-    }
-  }
   const headers: Record<string, string> = { "Content-Type": "application/json", ...(options.headers as Record<string, string> | undefined) };
   let response = await fetch(`${CUSTOMER_API}${path}`, {
     ...options,
@@ -201,7 +107,7 @@ async function request<T>(path: string, options: RequestInit = {}, requiresAuth 
 }
 
 export const customerApi = {
-  isAuthenticated: () => isDemoPreviewSession() || Boolean(customerToken.get()),
+  isAuthenticated: () => Boolean(customerToken.get()),
   register: async (data: { nama: string; email: string; noTelepon: string; alamat: string; password: string }) => {
     const result = await request<{ success: boolean; data: { token: string; refreshToken?: string; customer: CustomerProfile } }>("/auth/daftar", { method: "POST", body: JSON.stringify(data) }, false);
     customerToken.set("1");
@@ -218,12 +124,10 @@ export const customerApi = {
       localStorage.removeItem("soju_customer_cart");
       window.dispatchEvent(new Event("soju:customer-logout"));
     }
-    if (!isDemoPreviewSession()) {
-      void fetch(`${CUSTOMER_API}/auth/keluar`, {
-        method: "POST",
-        credentials: "include",
-      }).catch(() => undefined);
-    }
+    void fetch(`${CUSTOMER_API}/auth/keluar`, {
+      method: "POST",
+      credentials: "include",
+    }).catch(() => undefined);
   },
   forgotPassword: (email: string) =>
     request<{ success: boolean; data: null; message?: string }>(
