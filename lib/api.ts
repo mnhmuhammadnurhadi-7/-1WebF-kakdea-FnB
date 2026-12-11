@@ -865,6 +865,11 @@ export const customerOrdersApi = {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     }),
+  markPaidManually: (id: number, payload: { reason: string; reference: string }) =>
+    apiRequest<{ success: boolean; data: any }>(`/customer-orders/${id}/mark-paid-manual`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
 
 export interface HeroBannerSlideItem {

@@ -12,6 +12,8 @@ interface AdminOrderCardProps {
   order: AdminCustomerOrder;
   isHighlighted: boolean;
   isBusy: boolean;
+  canSettleManually: boolean;
+  onManualPayment: (order: AdminCustomerOrder) => void;
   onChangeStatus: (order: AdminCustomerOrder, status: string) => void;
 }
 
@@ -19,6 +21,8 @@ export function AdminOrderCard({
   order,
   isHighlighted,
   isBusy,
+  canSettleManually,
+  onManualPayment,
   onChangeStatus,
 }: AdminOrderCardProps) {
   const payKey = String(order.paymentStatus || "UNPAID").toUpperCase();
@@ -68,6 +72,16 @@ export function AdminOrderCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {canSettleManually && payKey === "PENDING" && order.status !== "DIBATALKAN" && (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => onManualPayment(order)}
+              className="inline-flex h-10 items-center rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-bold text-amber-800 transition hover:bg-amber-100 disabled:opacity-60"
+            >
+              Lunasi pelanggan (manual)
+            </button>
+          )}
           {order.status === "MENUNGGU_KONFIRMASI" && (
             <button
               type="button"

@@ -16,6 +16,7 @@ export function useAdminOrders() {
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [filterStatus, setFilterStatus] = useState<OrderFilter>("SEMUA");
   const [highlightedKode, setHighlightedKode] = useState<string | null>(null);
 
@@ -43,6 +44,18 @@ export function useAdminOrders() {
       if (kode) setHighlightedKode(kode);
     }
   }, [load]);
+
+  useEffect(() => {
+    let active = true;
+    void api.auth.getMe().then((response) => {
+      if (active) setIsSuperAdmin(response.data?.peran === "SUPER_ADMIN");
+    }).catch(() => {
+      if (active) setIsSuperAdmin(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -134,6 +147,27 @@ export function useAdminOrders() {
     [load]
   );
 
+  const markPaidManually = useCallback(
+    async (order: AdminCustomerOrder, payload: { reason: string; reference: string }) => {
+      setBusyId(order.id);
+      setActionError("");
+      try {
+        const result = await api.customerOrders.markPaidManually(order.id, payload);
+        if (result?.data && typeof result.data === "object") {
+          setOrders((prev) => prev.map((item) => item.id === order.id ? { ...item, ...result.data } : item));
+        }
+        void load({ sync: false, silent: true });
+        return true;
+      } catch (cause) {
+        setActionError(humanizeApiError(cause, "Pelunasan manual gagal dicatat."));
+        return false;
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [load]
+  );
+
   const counts = useMemo(() => {
     const map: Record<string, number> = { SEMUA: orders.length };
     for (const s of ORDER_STATUS_KEYS) {
@@ -157,10 +191,12 @@ export function useAdminOrders() {
     actionError,
     setActionError,
     busyId,
+    isSuperAdmin,
     filterStatus,
     setFilterStatus,
     highlightedKode,
     load,
     changeStatus,
+    markPaidManually,
   };
 }

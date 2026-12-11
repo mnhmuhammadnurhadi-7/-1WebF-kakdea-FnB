@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { RefreshCw } from "@/components/ui/Icons";
 import { FormErrorCard } from "@/components/ui/FormErrorCard";
 import { PageErrorCard } from "@/components/ui/PageErrorCard";
 import { AdminOrderCard } from "./AdminOrderCard";
-import { ORDER_STATUS_LABELS, type OrderFilter } from "./types";
+import { ManualPaymentDialog } from "./ManualPaymentDialog";
+import { ORDER_STATUS_LABELS, type AdminCustomerOrder, type OrderFilter } from "./types";
 import { useAdminOrders } from "./useAdminOrders";
 
 const FILTER_KEYS: OrderFilter[] = [
@@ -16,6 +18,7 @@ const FILTER_KEYS: OrderFilter[] = [
 ];
 
 export function OrdersView() {
+  const [manualOrder, setManualOrder] = useState<AdminCustomerOrder | null>(null);
   const {
     filteredOrders,
     counts,
@@ -25,11 +28,13 @@ export function OrdersView() {
     actionError,
     setActionError,
     busyId,
+    isSuperAdmin,
     filterStatus,
     setFilterStatus,
     highlightedKode,
     load,
     changeStatus,
+    markPaidManually,
   } = useAdminOrders();
 
   return (
@@ -113,12 +118,28 @@ export function OrdersView() {
               order={order}
               isHighlighted={Boolean(highlightedKode && order.kode === highlightedKode)}
               isBusy={busyId === order.id}
+              canSettleManually={isSuperAdmin}
+              onManualPayment={(target) => {
+                setActionError("");
+                setManualOrder(target);
+              }}
               onChangeStatus={(target, nextStatus) =>
                 void changeStatus(target, nextStatus)
               }
             />
           ))}
         </div>
+      )}
+
+      {manualOrder && (
+        <ManualPaymentDialog
+          order={manualOrder}
+          busy={busyId === manualOrder.id}
+          error={actionError}
+          onCancel={() => setManualOrder(null)}
+          onClearError={() => setActionError("")}
+          onSubmit={(payload) => markPaidManually(manualOrder, payload)}
+        />
       )}
     </div>
   );
